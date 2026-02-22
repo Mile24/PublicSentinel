@@ -1,0 +1,30 @@
+:root {
+  --ps-primary: #2563eb;
+  --ps-secondary: #7b2cbf;
+  --ps-cta: #ff4d6d;
+  --ps-accent-1: #00c2ff;
+  --ps-accent-2: #f72585;
+
+  --ps-bg-main: #fff7ed;
+  --ps-bg-card: #ffffff;
+  --ps-bg-alt: #f1f5f9;
+  --ps-border: #e2e8f0;
+  --ps-text: #1e293b;
+  --ps-text-muted: #475569;
+
+  --ps-success: #06d6a0;
+  --ps-error: #ef476f;
+  --ps-warning: #ffd166;
+  --ps-info: #118ab2;
+  --ps-trust: #8338ec;
+
+  --ps-chart-1: #00c2ff;
+  --ps-chart-2: #80ed99;
+  --ps-chart-3: #ffbe0b;
+  --ps-chart-4: #f72585;
+  --ps-chart-5: #7b2cbf;
+
+  --ps-nav-gradient: linear-gradient(90deg, #2563eb, #7b2cbf);
+  --ps-cta-gradient: linear-gradient(90deg, #ff4d6d, #f72585);
+  --ps-analytics-gradient: linear-gradient(90deg, #00c2ff, #00f5d4);
+}

@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+**/node_modules/
+
+# env
+.env
+*.env
+backend/.env
+
+# logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# builds
+build/
+dist/
+coverage/
+.vite/
+
+# uploads and runtime files
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
