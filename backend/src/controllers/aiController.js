@@ -54,3 +54,29 @@ export const getProviders = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
+
+// Analyze an uploaded image BEFORE the full report is created.
+// Accepts multipart/form-data with `image` (file) and `description` (text).
+export const analyzeImage = async (req, res) => {
+  const imagePath = req.file?.path;
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: "An image file is required for analysis." });
+    }
+
+    const description = String(req.body.description || "");
+
+    const result = await aiService.classifyReport({ description }, imagePath);
+
+    return res.status(200).json(result);
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  } finally {
+    // Clean up temp file after analysis (citizen hasn't submitted — we don't keep this copy)
+    if (imagePath) {
+      import("fs").then(({ unlinkSync }) => {
+        try { unlinkSync(imagePath); } catch { /* ignore if already gone */ }
+      });
+    }
+  }
+};

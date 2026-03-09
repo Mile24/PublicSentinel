@@ -5,7 +5,7 @@ import { createReport, getMyReports } from "../controllers/reportController.js";
 
 const router = express.Router();
 
-router.post("/", authMiddleware, upload.single("media"), createReport);
+router.post("/", authMiddleware, upload.array("media", 6), createReport);
 router.get("/my-reports", authMiddleware, getMyReports);
 
 export default router;

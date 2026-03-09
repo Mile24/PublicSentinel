@@ -2,8 +2,18 @@ import Report from "../models/Report.js";
 import {
   classifyReport as classifyWithStub,
   scoreTrustImpact as scoreTrustImpactWithStub,
-  getProviderMetadata
+  getProviderMetadata as getStubMetadata
 } from "../ai/providers/stubProvider.js";
+import {
+  classifyReport as classifyWithOpenRouter,
+  scoreTrustImpact as scoreTrustImpactWithOpenRouter,
+  getProviderMetadata as getOpenRouterMetadata
+} from "../ai/providers/openrouterProvider.js";
+
+const useOpenRouter = () => Boolean(process.env.OPENROUTER_API_KEY);
+
+const getProviderMetadata = () =>
+  useOpenRouter() ? getOpenRouterMetadata() : getStubMetadata();
 
 const findDuplicateReport = async (reportLike, excludeId = null) => {
   const lat = Number(reportLike.location?.lat ?? reportLike.lat);
@@ -30,7 +40,10 @@ const findDuplicateReport = async (reportLike, excludeId = null) => {
   return Report.findOne(query).select("_id createdAt userId").lean();
 };
 
-const classifyReport = async (reportLike) => {
+const classifyReport = async (reportLike, imagePath = null) => {
+  if (useOpenRouter()) {
+    return classifyWithOpenRouter(reportLike, imagePath);
+  }
   return classifyWithStub(reportLike);
 };
 
@@ -47,6 +60,9 @@ const checkDuplicate = async (reportLike, excludeId = null) => {
 };
 
 const scoreTrustImpact = async (reportLike, decision) => {
+  if (useOpenRouter()) {
+    return scoreTrustImpactWithOpenRouter(reportLike, decision);
+  }
   return scoreTrustImpactWithStub(reportLike, decision);
 };
 

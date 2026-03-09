@@ -333,3 +333,358 @@ label {
     font-size: 1rem;
   }
 }
+
+/* ── Report Form ────────────────────────────────────────── */
+.report-form-card {
+  border: 1px solid rgba(99, 102, 241, 0.18);
+}
+
+.report-form-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.report-form-icon {
+  font-size: 1.3rem;
+}
+
+.step-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin-top: 1rem;
+  margin-bottom: 0.4rem;
+  color: var(--ps-text);
+}
+
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ps-primary);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.step-hint {
+  font-weight: 400;
+  color: var(--ps-text-muted);
+  font-size: 0.82rem;
+}
+
+/* ── Drop Zone ──────────────────────────────────────────── */
+.drop-zone {
+  border: 2px dashed rgba(99, 102, 241, 0.35);
+  border-radius: 14px;
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 200ms ease, background 200ms ease, box-shadow 200ms ease;
+  background: rgba(99, 102, 241, 0.03);
+  position: relative;
+  overflow: hidden;
+}
+
+.drop-zone:hover,
+.drop-zone.dragging {
+  border-color: var(--ps-primary);
+  background: rgba(99, 102, 241, 0.07);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.drop-zone.has-preview {
+  border-style: solid;
+  border-color: rgba(99, 102, 241, 0.4);
+  min-height: 200px;
+}
+
+.drop-zone-placeholder {
+  text-align: center;
+  color: var(--ps-text-muted);
+  padding: 1.5rem;
+}
+
+.drop-zone-icon {
+  font-size: 2.5rem;
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.drop-zone-placeholder p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.drop-zone-placeholder span {
+  font-size: 0.8rem;
+  color: var(--ps-primary);
+  font-weight: 600;
+}
+
+.drop-zone-preview {
+  width: 100%;
+  height: 200px;
+  position: relative;
+}
+
+.drop-zone-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.remove-img-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  transition: background 150ms;
+}
+
+.remove-img-btn:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.short-desc-input {
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 10px;
+  padding: 0.6rem 0.7rem;
+  background: rgba(255, 255, 255, 0.85);
+  resize: vertical;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+/* ── AI Analyze Button ──────────────────────────────────── */
+.ai-analyze-btn {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.95rem;
+  padding: 0.6rem 1.2rem;
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+  transition: transform 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+}
+
+.ai-analyze-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(99, 102, 241, 0.45);
+}
+
+.ai-analyze-btn:disabled {
+  opacity: 0.5;
+}
+
+.ai-analyze-btn.loading {
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.ai-hint {
+  display: inline-block;
+  margin-left: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--ps-text-muted);
+}
+
+/* ── Spinner ────────────────────────────────────────────── */
+.ai-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: ai-spin 0.7s linear infinite;
+}
+
+@keyframes ai-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── AI Result Card ─────────────────────────────────────── */
+.ai-result-card {
+  margin-top: 1rem;
+  border-radius: 14px;
+  padding: 1rem 1rem 1.1rem;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.06) 0%, rgba(139, 92, 246, 0.06) 100%);
+  border: 1.5px solid rgba(99, 102, 241, 0.3);
+  animation: ai-card-in 350ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes ai-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ai-result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #6366f1;
+}
+
+.confidence-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.conf-high   { background: var(--ps-success); color: #063b2f; }
+.conf-medium { background: var(--ps-warning); color: #4d3b00; }
+.conf-low    { background: var(--ps-error);   color: #fff;    }
+
+.ai-provider-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  color: var(--ps-text-muted);
+  font-style: italic;
+}
+
+/* ── Map Picker ─────────────────────────────────────────── */
+.map-picker {
+  width: 100%;
+  height: 280px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid rgba(99, 102, 241, 0.25);
+  box-shadow: 0 4px 16px rgba(30, 41, 59, 0.1);
+  cursor: crosshair;
+}
+
+.map-coords-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.75rem;
+  background: rgba(99, 102, 241, 0.1);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #6366f1;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-hint {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ps-text-muted);
+  text-align: center;
+}
+
+/* ── Field Label (replaces step numbers) ──────────────────── */
+.field-label {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--ps-text);
+}
+
+/* ── Media Grid (multi-image) ──────────────────────────────── */
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.media-thumb {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border: 1.5px solid rgba(99, 102, 241, 0.25);
+}
+
+.media-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.primary-badge {
+  position: absolute;
+  bottom: 0.3rem;
+  left: 0.3rem;
+  background: rgba(99, 102, 241, 0.85);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
+
+.media-add-more {
+  aspect-ratio: 1;
+  border: 2px dashed rgba(99, 102, 241, 0.35);
+  border-radius: 10px;
+  background: rgba(99, 102, 241, 0.03);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  cursor: pointer;
+  color: var(--ps-text-muted);
+  transition: border-color 180ms, background 180ms;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.media-add-more small {
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.media-add-more:hover {
+  border-color: var(--ps-primary);
+  background: rgba(99, 102, 241, 0.07);
+  color: var(--ps-primary);
+}
+
+
+
