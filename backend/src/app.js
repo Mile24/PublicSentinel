@@ -8,6 +8,7 @@ import adminRoutes from "./routes/adminRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import authorityRoutes from "./routes/authorityRoutes.js";
 import caseRoutes from "./routes/caseRoutes.js";
+import chatbotRoutes from "./routes/chatbotRoutes.js";
 import departmentRoutes from "./routes/departmentRoutes.js";
 import finesRoutes from "./routes/finesRoutes.js";
 import reportRoutes from "./routes/reportRoutes.js";
@@ -41,6 +42,7 @@ app.use("/api/rewards", rewardRoutes);
 app.use("/api/fines", finesRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/trust", trustRoutes);
+app.use("/api/chat", chatbotRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });

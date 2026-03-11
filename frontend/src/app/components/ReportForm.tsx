@@ -12,6 +12,7 @@ type AiResult = {
   confidence: number;
   summary: string;
   provider: string;
+  imageType?: "real_photo" | "non_real";
 };
 
 const violationOptions = [
@@ -110,7 +111,8 @@ export function ReportForm({ onCreated }: ReportFormProps) {
 
     try {
       const form = new FormData();
-      form.append("image", mediaFiles[0]); // use first image for AI analysis
+      // Send ALL uploaded images for full multimodal analysis
+      mediaFiles.forEach((f) => form.append("images", f));
       form.append("description", shortDesc);
 
       const result = await apiRequest<AiResult>("/ai/analyze-image", {
@@ -119,8 +121,11 @@ export function ReportForm({ onCreated }: ReportFormProps) {
       });
 
       setAiResult(result);
-      setViolationType(result.violationType || "other");
-      setDescription(result.summary || "");
+      // Only prefill fields if it's a real photo
+      if (result.imageType !== "non_real") {
+        setViolationType(result.violationType || "other");
+        setDescription(result.summary || "");
+      }
     } catch (err) {
       setAiError((err as Error).message);
     } finally {
@@ -295,6 +300,15 @@ export function ReportForm({ onCreated }: ReportFormProps) {
                 {Math.round(aiResult.confidence * 100)}% confidence
               </span>
             </div>
+
+            {/* Non-real image warning */}
+            {aiResult.imageType === "non_real" && (
+              <div className="ai-nonreal-warning">
+                ⚠️ <strong>Non-real image detected.</strong> The submitted image appears to be a
+                cartoon, illustration, or synthetic content. Please upload a real photograph for
+                a valid civic violation report. Confidence score is low and the report may be rejected.
+              </div>
+            )}
 
             <label style={{ marginTop: "0.85rem" }}>
               Violation Type

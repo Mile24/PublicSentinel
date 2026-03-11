@@ -7,7 +7,8 @@ import {
 import {
   classifyReport as classifyWithOpenRouter,
   scoreTrustImpact as scoreTrustImpactWithOpenRouter,
-  getProviderMetadata as getOpenRouterMetadata
+  getProviderMetadata as getOpenRouterMetadata,
+  chat as chatWithOpenRouter
 } from "../ai/providers/openrouterProvider.js";
 
 const useOpenRouter = () => Boolean(process.env.OPENROUTER_API_KEY);
@@ -40,11 +41,21 @@ const findDuplicateReport = async (reportLike, excludeId = null) => {
   return Report.findOne(query).select("_id createdAt userId").lean();
 };
 
-const classifyReport = async (reportLike, imagePath = null) => {
+// imagePaths: single path string OR array of paths
+const classifyReport = async (reportLike, imagePaths = null) => {
   if (useOpenRouter()) {
-    return classifyWithOpenRouter(reportLike, imagePath);
+    return classifyWithOpenRouter(reportLike, imagePaths);
   }
   return classifyWithStub(reportLike);
+};
+
+// role: "citizen" | "authority"
+// messages: [{role: "user"|"assistant", content: string}]
+const chat = async (role, messages) => {
+  if (useOpenRouter()) {
+    return chatWithOpenRouter(role, messages);
+  }
+  return "Chatbot is unavailable without an OpenRouter API key.";
 };
 
 const checkDuplicate = async (reportLike, excludeId = null) => {
@@ -108,5 +119,6 @@ export default {
   checkDuplicate,
   scoreTrustImpact,
   processReport,
-  getProviders
+  getProviders,
+  chat
 };

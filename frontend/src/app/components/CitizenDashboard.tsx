@@ -3,6 +3,7 @@ import type { Fine, LeaderboardEntry, Report, Reward, User } from "../types/doma
 import { statusLabel, trustTier } from "../types/domain";
 import { apiRequest } from "../utils/api";
 import { AnalyticsPanel } from "./AnalyticsPanel";
+import { CitizenChatbot } from "./CitizenChatbot";
 import { FinesPanel } from "./FinesPanel";
 import { ReportForm } from "./ReportForm";
 import { RewardsPanel } from "./RewardsPanel";
@@ -101,6 +102,9 @@ export function CitizenDashboard({ user }: CitizenDashboardProps) {
       {activeTab === "rewards" && <RewardsPanel user={user} rewards={rewards} leaderboard={leaderboard} />}
       {activeTab === "fines" && <FinesPanel fines={fines} onPaid={refreshAll} />}
       {activeTab === "analytics" && <AnalyticsPanel reports={reports} title="Citizen" />}
+
+      {/* Floating legal assistant chatbot */}
+      <CitizenChatbot user={user} />
     </main>
   );
 }
