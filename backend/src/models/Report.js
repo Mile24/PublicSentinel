@@ -4,6 +4,7 @@ const reportSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
     mediaURL: { type: String, required: true },
+    mediaURLs: { type: [String], default: [] },
     description: { type: String, required: true, trim: true },
     location: {
       lat: { type: Number, required: true },

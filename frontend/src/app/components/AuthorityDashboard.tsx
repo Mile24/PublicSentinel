@@ -3,6 +3,7 @@ import type { CaseTask, Report, User } from "../types/domain";
 import { statusLabel, taskStatusLabel } from "../types/domain";
 import { apiRequest } from "../utils/api";
 import { AnalyticsPanel } from "./AnalyticsPanel";
+import { AuthorityChatbot } from "./AuthorityChatbot";
 
 type AuthorityDashboardProps = {
   user: User;
@@ -322,6 +323,9 @@ export function AuthorityDashboard({ user }: AuthorityDashboardProps) {
           {renderTaskList(myTasks, "No tasks assigned to you.")}
         </section>
       )}
+
+      {/* Floating ops assistant chatbot */}
+      <AuthorityChatbot user={user} />
     </main>
   );
 }

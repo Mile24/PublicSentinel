@@ -28,8 +28,21 @@ const upload = multer({
   storage,
   fileFilter,
   limits: {
-    fileSize: 10 * 1024 * 1024
+    fileSize: 10 * 1024 * 1024   // 10 MB for report storage
   }
 });
 
+// Smaller limit specifically for the AI analyze endpoint to avoid
+// sending huge base64 payloads to OpenRouter
+const uploadForAI = multer({
+  storage,
+  fileFilter,
+  limits: {
+    fileSize: 5 * 1024 * 1024,   // 5 MB per image for AI
+    files: 6
+  }
+});
+
+export { uploadForAI };
 export default upload;
+

@@ -15,6 +15,12 @@ export const createReport = async (req, res) => {
     const lat = toNumber(req.body.lat);
     const lng = toNumber(req.body.lng);
 
+    // AI fields pre-computed by the citizen's "Analyze with AI" step
+    const aiConfidence = toNumber(req.body.aiConfidence);
+    const aiSummary = String(req.body.aiSummary || "").trim();
+    const aiProvider = String(req.body.aiProvider || "").trim();
+    const hasPrecomputedAI = aiConfidence !== null && aiSummary.length > 0;
+
     if (!description) {
       return res.status(400).json({ message: "Description is required" });
     }
@@ -23,48 +29,69 @@ export const createReport = async (req, res) => {
       return res.status(400).json({ message: "Valid location coordinates are required" });
     }
 
-    if (!req.file) {
-      return res.status(400).json({ message: "Media file is required" });
+    const files = req.files || [];
+    if (!files.length) {
+      return res.status(400).json({ message: "At least one media file is required" });
     }
 
     const duplicateCheck = await aiService.checkDuplicate({ lat, lng });
+    const mediaURLs = files.map((f) => `/uploads/${f.filename}`);
 
-    const report = await Report.create({
+    const reportData = {
       userId: req.user._id,
-      mediaURL: `/uploads/${req.file.filename}`,
+      mediaURL: mediaURLs[0],
+      mediaURLs,
       description,
       location: { lat, lng },
       violationType,
       status: "pending",
-      aiProvider: "stub",
       duplicateOf: duplicateCheck.isDuplicate ? duplicateCheck.duplicateReportId : null,
       authorityComment: duplicateCheck.isDuplicate
         ? `Possible duplicate of report ${duplicateCheck.duplicateReportId}`
         : ""
-    });
+    };
 
-    const processed = await aiService.processReport(report._id);
+    // If the citizen already ran AI analysis in the form, save those values directly
+    if (hasPrecomputedAI) {
+      reportData.aiConfidenceScore = aiConfidence;
+      reportData.aiSummary = aiSummary;
+      reportData.aiProvider = aiProvider || "openrouter";
+      reportData.aiProcessedAt = new Date();
+    }
+
+    const report = await Report.create(reportData);
+
+    // Only run server-side AI if the citizen didn't pre-analyze
+    let finalReport = report;
+    if (!hasPrecomputedAI) {
+      try {
+        const processed = await aiService.processReport(report._id);
+        finalReport = processed.report;
+      } catch (aiError) {
+        // AI processing is best-effort — don't fail the submission
+        console.warn("AI processReport failed (non-fatal):", aiError.message);
+      }
+    }
 
     await logCaseEvent({
       caseId: report._id,
       eventType: "REPORT_SUBMITTED",
       message: "Citizen submitted a new report",
       actorId: req.user._id,
-      payload: {
-        violationType: report.violationType,
-        duplicateCheck
-      }
+      payload: { violationType: report.violationType, duplicateCheck }
     });
 
     return res.status(201).json({
       message: "Report submitted successfully",
       duplicateCheck,
-      report: processed.report
+      report: finalReport
     });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }
 };
+
+
 
 export const getMyReports = async (req, res) => {
   try {
