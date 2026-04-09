@@ -8,6 +8,38 @@ import { FinesPanel } from "./FinesPanel";
 import { ReportForm } from "./ReportForm";
 import { RewardsPanel } from "./RewardsPanel";
 
+/* ── Image lightbox helper ─────────────────────────────────────────── */
+function ImageLightbox({ url, onClose }: { url: string; onClose: () => void }) {
+  return (
+    <div
+      style={{
+        position: "fixed", inset: 0, background: "rgba(0,0,0,0.85)",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        zIndex: 9999, padding: "1rem"
+      }}
+      onClick={onClose}
+    >
+      <div style={{ position: "relative", maxWidth: "90vw", maxHeight: "90vh" }}
+        onClick={(e) => e.stopPropagation()}>
+        <button
+          type="button"
+          onClick={onClose}
+          style={{
+            position: "absolute", top: "-2rem", right: 0,
+            background: "transparent", border: "none", color: "#fff",
+            fontSize: "1.5rem", cursor: "pointer", lineHeight: 1
+          }}
+        >✕</button>
+        <img
+          src={url}
+          alt="Report evidence"
+          style={{ maxWidth: "90vw", maxHeight: "85vh", borderRadius: "8px", objectFit: "contain" }}
+        />
+      </div>
+    </div>
+  );
+}
+
 type CitizenDashboardProps = {
   user: User;
 };
@@ -19,6 +51,13 @@ export function CitizenDashboard({ user }: CitizenDashboardProps) {
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [activeTab, setActiveTab] = useState<"reports" | "rewards" | "fines" | "analytics">("reports");
   const [error, setError] = useState("");
+  const [viewImageUrl, setViewImageUrl] = useState<string | null>(null);
+
+  const getReportImageUrl = (report: Report): string | null => {
+    if (report.mediaURLs && report.mediaURLs.length > 0) return `/uploads/${report.mediaURLs[0].split("/").pop()}`;
+    if (report.mediaURL) return `/uploads/${report.mediaURL.split("/").pop()}`;
+    return null;
+  };
 
   const refreshAll = async () => {
     try {
@@ -89,9 +128,20 @@ export function CitizenDashboard({ user }: CitizenDashboardProps) {
                     <span className={`badge badge-${report.status.replace("_", "-")}`}>{statusLabel(report.status)}</span>
                   </div>
                   <p className="kv">{report.description}</p>
+                  <p className="kv">Reported: {new Date(report.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>
                   <p className="kv">AI confidence: {report.aiConfidenceScore}</p>
                   <p className="kv">Location: {report.location.lat}, {report.location.lng}</p>
                   {report.authorityComment && <p className="kv">Comment: {report.authorityComment}</p>}
+                  {getReportImageUrl(report) && (
+                    <button
+                      type="button"
+                      className="button button-secondary"
+                      style={{ marginTop: "0.5rem", fontSize: "0.78rem", padding: "0.25rem 0.6rem" }}
+                      onClick={() => setViewImageUrl(getReportImageUrl(report))}
+                    >
+                      🖼 View Image
+                    </button>
+                  )}
                 </article>
               ))}
             </div>
@@ -105,6 +155,11 @@ export function CitizenDashboard({ user }: CitizenDashboardProps) {
 
       {/* Floating legal assistant chatbot */}
       <CitizenChatbot user={user} />
+
+      {/* Image lightbox */}
+      {viewImageUrl && (
+        <ImageLightbox url={viewImageUrl} onClose={() => setViewImageUrl(null)} />
+      )}
     </main>
   );
 }
