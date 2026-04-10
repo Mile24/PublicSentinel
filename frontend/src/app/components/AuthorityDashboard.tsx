@@ -5,6 +5,38 @@ import { apiRequest } from "../utils/api";
 import { AnalyticsPanel } from "./AnalyticsPanel";
 import { AuthorityChatbot } from "./AuthorityChatbot";
 
+/* ── Image lightbox helper ─────────────────────────────────────────── */
+function ImageLightbox({ url, onClose }: { url: string; onClose: () => void }) {
+  return (
+    <div
+      style={{
+        position: "fixed", inset: 0, background: "rgba(0,0,0,0.85)",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        zIndex: 9999, padding: "1rem"
+      }}
+      onClick={onClose}
+    >
+      <div style={{ position: "relative", maxWidth: "90vw", maxHeight: "90vh" }}
+        onClick={(e: React.MouseEvent) => e.stopPropagation()}>
+        <button
+          type="button"
+          onClick={onClose}
+          style={{
+            position: "absolute", top: "-2rem", right: 0,
+            background: "transparent", border: "none", color: "#fff",
+            fontSize: "1.5rem", cursor: "pointer", lineHeight: 1
+          }}
+        >✕</button>
+        <img
+          src={url}
+          alt="Report evidence"
+          style={{ maxWidth: "90vw", maxHeight: "85vh", borderRadius: "8px", objectFit: "contain" }}
+        />
+      </div>
+    </div>
+  );
+}
+
 type AuthorityDashboardProps = {
   user: User;
 };
@@ -40,6 +72,13 @@ export function AuthorityDashboard({ user }: AuthorityDashboardProps) {
   const [myTasks, setMyTasks] = useState<CaseTask[]>([]);
   const [busyTaskId, setBusyTaskId] = useState("");
   const [error, setError] = useState("");
+  const [viewImageUrl, setViewImageUrl] = useState<string | null>(null);
+
+  const getReportImageUrl = (report: Report): string | null => {
+    if (report.mediaURLs && report.mediaURLs.length > 0) return `/uploads/${report.mediaURLs[0].split("/").pop()}`;
+    if (report.mediaURL) return `/uploads/${report.mediaURL.split("/").pop()}`;
+    return null;
+  };
 
   const departmentId = toDepartmentId(user);
 
@@ -246,7 +285,18 @@ export function AuthorityDashboard({ user }: AuthorityDashboardProps) {
                 <article key={`priority-${report._id}`} className="card" style={{ padding: "0.7rem" }}>
                   <strong>{report.violationType}</strong>
                   <p className="kv">{report.description}</p>
+                  <p className="kv">Reported: {new Date(report.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>
                   <p className="kv">AI confidence: {report.aiConfidenceScore}</p>
+                  {getReportImageUrl(report) && (
+                    <button
+                      type="button"
+                      className="button button-secondary"
+                      style={{ marginTop: "0.5rem", fontSize: "0.78rem", padding: "0.25rem 0.6rem" }}
+                      onClick={() => setViewImageUrl(getReportImageUrl(report))}
+                    >
+                      🖼 View Image
+                    </button>
+                  )}
                 </article>
               ))}
             </div>
@@ -263,6 +313,7 @@ export function AuthorityDashboard({ user }: AuthorityDashboardProps) {
                     <span className={`badge badge-${report.status.replace("_", "-")}`}>{statusLabel(report.status)}</span>
                   </div>
                   <p className="kv">{report.description}</p>
+                  <p className="kv">Reported: {new Date(report.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>
                   <p className="kv">AI confidence: {report.aiConfidenceScore}</p>
                   <p className="kv">Location: {report.location.lat}, {report.location.lng}</p>
                   {report.authorityComment && <p className="kv">Comment: {report.authorityComment}</p>}
@@ -270,6 +321,16 @@ export function AuthorityDashboard({ user }: AuthorityDashboardProps) {
                     <p className="kv">
                       Fine: {report.fine.status} ({report.fine.collectionMode || "online"})
                     </p>
+                  )}
+                  {getReportImageUrl(report) && (
+                    <button
+                      type="button"
+                      className="button button-secondary"
+                      style={{ marginTop: "0.5rem", fontSize: "0.78rem", padding: "0.25rem 0.6rem" }}
+                      onClick={() => setViewImageUrl(getReportImageUrl(report))}
+                    >
+                      🖼 View Image
+                    </button>
                   )}
 
                   <div className="button-row" style={{ marginTop: "0.7rem" }}>
@@ -326,6 +387,11 @@ export function AuthorityDashboard({ user }: AuthorityDashboardProps) {
 
       {/* Floating ops assistant chatbot */}
       <AuthorityChatbot user={user} />
+
+      {/* Image lightbox */}
+      {viewImageUrl && (
+        <ImageLightbox url={viewImageUrl} onClose={() => setViewImageUrl(null)} />
+      )}
     </main>
   );
 }

@@ -27,6 +27,7 @@ export interface Report {
   _id: string;
   userId: string | { _id: string; name?: string; email?: string; trustScore?: number };
   mediaURL: string;
+  mediaURLs?: string[];
   description: string;
   location: { lat: number; lng: number };
   violationType: string;

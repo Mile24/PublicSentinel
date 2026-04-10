@@ -14,6 +14,7 @@ import {
   getDepartments,
   updateDepartment
 } from "../controllers/departmentController.js";
+import { getForecast } from "../controllers/forecastController.js";
 
 const router = express.Router();
 
@@ -30,5 +31,7 @@ router.post("/routing-rules", upsertRoutingRule);
 router.get("/departments", getDepartments);
 router.post("/departments", createDepartment);
 router.patch("/departments/:id", updateDepartment);
+
+router.get("/forecast", getForecast);
 
 export default router;
